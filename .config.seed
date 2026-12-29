@@ -1,0 +1,75 @@
+# SK-D840N 双运营商（dual-WAN）编译种子配置
+# 由 fix17 SmartDNS keep 构建配置整理
+# 适配：fxfall/ZWRT @ nnp 分支 + luci-app-sfp
+
+CONFIG_TARGET_zte=y
+CONFIG_TARGET_zte_zx279133=y
+CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y
+CONFIG_CCACHE=y
+
+# 同时生成 initramfs（救砖与首刷用；只做 sysupgrade 可注释掉）
+CONFIG_TARGET_ROOTFS_INITRAMFS=y
+
+# ---- 双运营商接入（LAN 口作第二 WAN）----
+CONFIG_ZTE_ZX279133_MULTI_WAN=y
+CONFIG_PACKAGE_luci-i18n-mwan3-zh-cn=y
+
+# ---- 常用插件（UPnP / 流量统计 / USB 挂载）----
+CONFIG_ZTE_ZX279133_COMMON_APPS=y
+
+# UPnP / NAT-PMP / PCP 端口映射（fw4 用 nftables 变体）
+CONFIG_PACKAGE_miniupnpd-nftables=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
+
+# Tailscale 异地组网
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
+
+# USB 存储挂载支持（ext4/vFAT/NTFS）
+CONFIG_PACKAGE_block-mount=y
+CONFIG_PACKAGE_e2fsprogs=y
+CONFIG_PACKAGE_kmod-fs-ext4=y
+CONFIG_PACKAGE_kmod-fs-vfat=y
+CONFIG_PACKAGE_kmod-nls-utf8=y
+CONFIG_PACKAGE_ntfs-3g=y
+
+CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_WebUI=y
+CONFIG_PACKAGE_sqm-npu-policy=y
+CONFIG_PACKAGE_npu-qos=y
+
+# ---- Vantage 主题与仪表盘全套 ----
+CONFIG_PACKAGE_ucode-mod-nl80211=y
+CONFIG_PACKAGE_luci-i18n-stunpunch-zh-cn=y
+CONFIG_PACKAGE_luci-app-flowproxy=y
+CONFIG_PACKAGE_zte-audit=y
+CONFIG_PACKAGE_luci-app-zte-audit=y
+CONFIG_PACKAGE_luci-app-zte-sqm=y
+CONFIG_PACKAGE_zte-core=y
+CONFIG_PACKAGE_zte-pon-tools=y
+CONFIG_PACKAGE_luci-app-zte-pon=y
+CONFIG_PACKAGE_stunpunch=y
+CONFIG_PACKAGE_luci-app-stunpunch=y
+CONFIG_PACKAGE_mwan3=y
+CONFIG_PACKAGE_luci-app-mwan3=y
+CONFIG_PACKAGE_smartdns=y
+CONFIG_PACKAGE_smartdns-ui-baked=y
+CONFIG_PACKAGE_luci-app-smartdns=y
+CONFIG_PACKAGE_luci-i18n-smartdns-zh-cn=y
+CONFIG_PACKAGE_zte-meshd=y
+CONFIG_PACKAGE_luci-app-zte-mesh=y
+
+# ---- Mesh 组网 ----
+CONFIG_PACKAGE_zte-meshd=y
+CONFIG_PACKAGE_luci-app-zmesh=y
+CONFIG_PACKAGE_luci-i18n-zmesh-zh-cn=y
+
+# ---- IPTV 专网 / 组播转单播 (ZTE 原生方案) ----
+CONFIG_PACKAGE_luci-app-zte-iptv=y
+CONFIG_PACKAGE_zte-iptv-omcproxy=y
+CONFIG_PACKAGE_zte-iptv-msd=y
+
+# ---- SFP 光口管理 ----
+CONFIG_PACKAGE_luci-app-sfp=y
+CONFIG_PACKAGE_luci-i18n-sfp-zh-cn=y
