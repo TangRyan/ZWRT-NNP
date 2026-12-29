@@ -1,17 +1,27 @@
-name: Build G7615A Artifact Only
+name: Build ZWRT G7615A (NNP)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'g7615a.config'
+      - '.github/workflows/G7615A.yml'
 
 permissions:
   contents: read
+
+env:
+  ZWRT_REPO: https://github.com/fxfall/ZWRT.git
+  ZWRT_BRANCH: nnp
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+
     steps:
-      - name: Checkout source
+      - name: Checkout build repo
         uses: actions/checkout@v4
 
       - name: Free disk space
@@ -38,35 +48,52 @@ jobs:
             python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig \
             texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
 
-      - name: Install feeds
+      - name: Clone ZWRT source (NNP branch)
         run: |
+          git clone --depth 1 -b "$ZWRT_BRANCH" "$ZWRT_REPO" openwrt
+
+      - name: Install feeds
+        working-directory: openwrt
+        run: |
+          git log -1 --pretty='%H %s'
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Apply g7615a.config
+      - name: Apply g7615a.config and resolve
+        working-directory: openwrt
         run: |
-          cp g7615a.config .config
-          make defconfig
+          cp ../g7615a.config .config
+          make defconfig 2>&1 | tee defconfig.log
+          echo "===== target check ====="
+          grep -E '^CONFIG_TARGET_zte(_zx279133)?=|^CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615a=' .config || true
+          echo "===== dropped symbols ====="
+          grep -i 'warning: unknown symbol' defconfig.log || echo "none"
+          echo "===== NNP / SFP / IPTV / FTTR / Mesh check ====="
+          grep -iE 'nnp|npu|sfp|iptv|fttr|mesh' .config || echo "none"
 
       - name: Download package sources
+        working-directory: openwrt
         run: |
           make download -j8 || make download -j1 V=s
 
       - name: Compile firmware
+        working-directory: openwrt
         run: |
+          echo "cores: $(nproc)"
           make -j"$(nproc)" || make -j1 V=s
 
       - name: Collect images
         run: |
           mkdir -p out
-          cp -v bin/targets/zte/zx279133/*sysupgrade* out/ 2>/dev/null || true
-          cp -v bin/targets/zte/zx279133/*initramfs* out/ 2>/dev/null || true
-          cp -v bin/targets/zte/zx279133/sha256sums out/ 2>/dev/null || true
-          cp -v bin/targets/zte/zx279133/profiles.json out/ 2>/dev/null || true
-          cp -v .config out/config.built
+          cp -v openwrt/bin/targets/zte/zx279133/*sysupgrade* out/ 2>/dev/null || true
+          cp -v openwrt/bin/targets/zte/zx279133/*initramfs* out/ 2>/dev/null || true
+          cp -v openwrt/bin/targets/zte/zx279133/sha256sums out/ 2>/dev/null || true
+          cp -v openwrt/bin/targets/zte/zx279133/profiles.json out/ 2>/dev/null || true
+          cp -v openwrt/.config out/config.built
           ls -lh out/
+          test -n "$(ls -A out)" || { echo "::error::no image produced"; exit 1; }
 
-      - name: Upload artifact (不发布 Release)
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: zwrt-g7615a-nnp-${{ github.run_number }}
