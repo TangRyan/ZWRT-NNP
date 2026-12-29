@@ -62,7 +62,18 @@ jobs:
       - name: Apply g7615a.config and resolve
         working-directory: openwrt
         run: |
-          cp ../g7615a.config .config
+          echo "===== workspace files ====="
+          ls -la "$GITHUB_WORKSPACE"
+          CONFIG_FILE=""
+          for f in "$GITHUB_WORKSPACE/g7615a.config" "$GITHUB_WORKSPACE"/[Gg]7615a.config "$GITHUB_WORKSPACE"/*.config; do
+            if [ -f "$f" ]; then CONFIG_FILE="$f"; break; fi
+          done
+          if [ -z "$CONFIG_FILE" ]; then
+            echo "::error::找不到配置文件，请确认仓库根目录有 g7615a.config"
+            exit 1
+          fi
+          echo "Using config: $CONFIG_FILE"
+          cp "$CONFIG_FILE" .config
           make defconfig 2>&1 | tee defconfig.log
           echo "===== target check ====="
           grep -E '^CONFIG_TARGET_zte(_zx279133)?=|^CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615a=' .config || true
