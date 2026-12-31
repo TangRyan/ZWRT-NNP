@@ -1,4 +1,4 @@
-name: Build ZWRT for SK-D840N (NNP)
+name: Build ZWRT for SK-D840N (master)
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ on:
 
 env:
   ZWRT_REPO: https://github.com/fxfall/ZWRT.git
-  ZWRT_BRANCH: nnp
+  ZWRT_BRANCH: master
 
 jobs:
   build:
@@ -58,7 +58,7 @@ jobs:
             python3-ply python3-docutils python3-pyelftools qemu-utils re2c \
             scons squashfs-tools texinfo uglifyjs upx-ucl vim xmlto xxd
 
-      - name: Clone ZWRT source (NNP branch)
+      - name: Clone ZWRT source (master branch)
         run: |
           git clone --depth 1 -b "$ZWRT_BRANCH" "$ZWRT_REPO" openwrt
 
@@ -89,9 +89,9 @@ jobs:
           path: |
             ~/.ccache
             openwrt/dl
-          key: zwrt-d840n-nnp-${{ hashFiles('.config.seed') }}
+          key: zwrt-d840n-master-${{ hashFiles('.config.seed') }}
           restore-keys: |
-            zwrt-d840n-nnp-
+            zwrt-d840n-master-
 
       - name: Download dependencies
         working-directory: openwrt
