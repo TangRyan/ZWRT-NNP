@@ -1,4 +1,4 @@
-name: Build ZWRT G7615A (NNP)
+name: Build ZWRT G7615A (Master)
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 env:
-  ZWRT_REPO: https://github.com/fxfall/ZWRT/tree/master
-  ZWRT_BRANCH: nnp
+  ZWRT_REPO: https://github.com/fxfall/ZWRT.git
+  ZWRT_BRANCH: master
 
 jobs:
   build:
@@ -48,7 +48,7 @@ jobs:
             python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig \
             texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
 
-      - name: Clone ZWRT source (NNP branch)
+      - name: Clone ZWRT source (master branch)
         run: |
           git clone --depth 1 -b "$ZWRT_BRANCH" "$ZWRT_REPO" openwrt
 
@@ -104,7 +104,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: zwrt-g7615a-nnp-${{ github.run_number }}
+          name: zwrt-g7615a-master-${{ github.run_number }}
           path: out/*
           if-no-files-found: error
           retention-days: 30
