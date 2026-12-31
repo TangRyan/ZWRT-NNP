@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  ZWRT_REPO: https://github.com/fxfall/ZWRT.git
+  ZWRT_REPO: https://github.com/fxfall/ZWRT/tree/master
   ZWRT_BRANCH: nnp
 
 jobs:
